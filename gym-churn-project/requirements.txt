@@ -1,0 +1,5 @@
+# Δοκιμάστηκε με Python 3.12, numpy 2.5, pandas 3.0, scikit-learn 1.9, matplotlib 3.11
+numpy
+pandas
+scikit-learn
+matplotlib

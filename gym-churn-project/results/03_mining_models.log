@@ -1,0 +1,92 @@
+=== Α. ΤΑΞΙΝΟΜΗΣΗ CHURN (test set: 823 μέλη, churn 20.7%) ===
+  Decision Tree: καλύτερες παράμετροι {'decisiontreeclassifier__max_depth': 5, 'decisiontreeclassifier__min_samples_leaf': 10}
+  Random Forest: καλύτερες παράμετροι {'randomforestclassifier__max_depth': None, 'randomforestclassifier__min_samples_leaf': 5}
+                      precision  recall     F1  ROC-AUC  churn στο top 10%
+μοντέλο                                                                   
+Βάση (πάντα 'μένει')      0.000   0.000  0.000    0.500                NaN
+Logistic Regression       0.591   0.894  0.712    0.943              0.939
+Decision Tree             0.541   0.859  0.664    0.898              0.878
+Random Forest             0.720   0.788  0.753    0.935              0.951
+(βάση churn στο test: 0.207)
+
+Πίνακας σύγχυσης Random Forest [[σωστά 'μένει', λάθος 'φεύγει'], [χαμένα churn, σωστά churn]]:
+[[601  52]
+ [ 36 134]]
+
+Αποτέλεσμα ανά πηγή δεδομένων (Random Forest):
+  kaggle    n= 631 churn=0.258 recall=0.791 precision=0.763 AUC=0.931
+  synthetic n= 192 churn=0.036 recall=0.714 precision=0.294 AUC=0.920
+
+Κανόνες δέντρου (βάθος 3):
+|--- tenure_days <= 79.50
+|   |--- contract_period <= 3.50
+|   |   |--- age <= 29.50
+|   |   |   |--- class: 1
+|   |   |--- age >  29.50
+|   |   |   |--- class: 1
+|   |--- contract_period >  3.50
+|   |   |--- age <= 28.50
+|   |   |   |--- class: 1
+|   |   |--- age >  28.50
+|   |   |   |--- class: 0
+|--- tenure_days >  79.50
+|   |--- visits_per_week_30d <= 1.98
+|   |   |--- age <= 27.50
+|   |   |   |--- class: 1
+|   |   |--- age >  27.50
+|   |   |   |--- class: 0
+|   |--- visits_per_week_30d >  1.98
+|   |   |--- tenure_days <= 104.50
+|   |   |   |--- class: 0
+|   |   |--- tenure_days >  104.50
+|   |   |   |--- class: 0
+
+Σημασία χαρακτηριστικών (Random Forest), top 8:
+tenure_days                     0.231
+contract_period                 0.144
+age                             0.137
+visits_per_week_prev30d         0.076
+visits_per_week_30d             0.065
+avg_additional_charges_total    0.058
+visits_per_week_overall         0.052
+trend_per_week                  0.045
+
+=== Β. CLUSTERING (K-Means, 4115 μέλη, 5 χαρακτηριστικά) ===
+     inertia  silhouette
+k                       
+2  14364.794       0.373
+3   9869.677       0.461
+4   6947.357       0.528
+5   6289.133       0.530
+6   5803.960       0.340
+7   5397.594       0.427
+8   5034.174       0.319
+
+Επιλεγμένο k = 5 | Adjusted Rand Index έναντι true_profile = 0.92
+         μέλη  churn  ώρα_μέση  ώρα_std  επισκ_εβδ  διάρκεια  σαββατοκ  ηλικία  συμβόλαιο
+cluster                                                                                  
+0          52   0.73     16.88     2.08       1.35     58.57      0.68   27.52       2.62
+1         729   0.37     16.30     3.99       1.63     54.17      0.30   28.85       4.55
+2         613   0.09      9.19     2.45       4.07     59.68      0.17   29.81       4.97
+3         699   0.24     13.96     1.65       1.90     46.07      0.06   29.30       4.48
+4        2022   0.15     19.05     2.31       3.12     72.74      0.18   29.47       4.81
+
+Μείγμα true_profile ανά cluster (%):
+true_profile  casual  evening_worker  lunch_visitor  morning_regular
+cluster                                                             
+0               77.0            21.0            0.0              2.0
+1               96.0             3.0            1.0              0.0
+2                0.0             0.0            1.0             99.0
+3                9.0             3.0           87.0              1.0
+4                0.0           100.0            0.0              0.0
+
+=== Γ. ΠΡΟΒΛΕΨΗ ΠΛΗΡΟΤΗΤΑΣ (test: 476 ώρες, 2025-12-04 έως 2025-12-31) ===
+                              MAE (μονάδες %)  RMSE (μονάδες %)    R²  MAE ώρες αιχμής 18-21  MAE σε άτομα
+μοντέλο                                                                                                   
+Βάση: ίδια ώρα πριν 7 ημέρες             0.39              0.54  0.96                   0.68         15.94
+Linear Regression                        0.39              0.52  0.96                   0.59         16.08
+Random Forest                            0.36              0.48  0.96                   0.59         14.86
+Gradient Boosting                        0.39              0.54  0.96                   0.69         16.08
+(μέση πληρότητα στο test: 3.77% | μέσος αριθμός ατόμων: 154)
+
+Καλύτερο μοντέλο πληρότητας: Random Forest
